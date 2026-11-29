@@ -498,3 +498,36 @@ def test_parse_weapon_snaps_garbled_ocr_and_rejects_noise():
         preferred_weapon="天籁轻吟",
     )
     assert w_mk == "天籁轻吟"
+
+
+def test_parse_panel_recovers_character_via_header_crop_and_weapon_fallback():
+    repo = yituliou.load_repository()
+    garbled_boxes = [
+        panel_review.OcrBox("夏血漆", 0.54, 0.111, 0.130, 0.210, 0.220),
+        panel_review.OcrBox("LV.80", 0.93, 0.212, 0.188, 0.255, 0.225),
+        panel_review.OcrBox("属性", 0.99, 0.130, 0.286, 0.180, 0.315),
+        panel_review.OcrBox("生命值", 0.99, 0.140, 0.330, 0.200, 0.360),
+        panel_review.OcrBox("10105", 0.99, 0.230, 0.330, 0.280, 0.360),
+        panel_review.OcrBox("攻击力", 0.99, 0.140, 0.365, 0.200, 0.395),
+        panel_review.OcrBox("3208", 0.99, 0.230, 0.365, 0.280, 0.395),
+        panel_review.OcrBox("核心属性目标", 0.98, 0.660, 0.420, 0.780, 0.460),
+        panel_review.OcrBox("Lv.80", 0.98, 0.307, 0.770, 0.341, 0.800),
+        panel_review.OcrBox("镇炎璃叉", 0.98, 0.340, 0.812, 0.395, 0.844),
+        panel_review.OcrBox("综合评分：11166", 0.98, 0.777, 0.768, 0.888, 0.859),
+    ]
+    # 1. 仅靠专武名「镇炎璃叉」兜底即可反推出夏川澪
+    parsed_by_wp = panel_review.parse_panel_ocr(garbled_boxes, repo)
+    assert parsed_by_wp is not None
+    assert parsed_by_wp.character_name == "夏川澪"
+    assert parsed_by_wp.character_slug == "matoi"
+    assert parsed_by_wp.weapon_name == "镇炎璃叉"
+
+    # 2. 即使武器名缺失，靠 2× 角色名精扫也可恢复角色
+    no_wp_boxes = [b for b in garbled_boxes if b.text != "镇炎璃叉"]
+    header_crop = [panel_review.OcrBox("夏川澪", 0.95, 0.111, 0.130, 0.210, 0.220)]
+    parsed_by_hdr = panel_review.parse_panel_ocr(
+        no_wp_boxes, repo, header_crop_boxes=header_crop
+    )
+    assert parsed_by_hdr is not None
+    assert parsed_by_hdr.character_name == "夏川澪"
+    assert parsed_by_hdr.character_slug == "matoi"

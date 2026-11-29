@@ -598,6 +598,46 @@ def _run_weapon_crop_ocr(image_bytes: bytes) -> list[OcrBox]:
     return _run_crop_ocr(image_bytes, 0.28, 0.79, 0.16, 0.09)
 
 
+def _run_header_crop_ocr(image_bytes: bytes) -> list[OcrBox]:
+    """对左上角角色名铭牌区域做 2× 放大裁剪精扫，改善斜体艺术字识别。"""
+    return _run_crop_ocr(image_bytes, 0.09, 0.09, 0.28, 0.19)
+
+
+def _match_character_by_weapon(
+    boxes: Sequence[OcrBox],
+    weapon_crop_boxes: Sequence[OcrBox] | None,
+    repo: yituliou.YituliouRepository,
+    extra_weapon_owners: Sequence[tuple[str, str, str]] = (),
+) -> tuple[str, str] | None:
+    """当角色艺术字误识时，通过清晰的武器名反推对应角色（一图流专武 + 额外武器归属表）。"""
+    weapon_to_char: dict[str, tuple[str, str]] = {}
+    for w_name, c_name, c_slug in extra_weapon_owners:
+        key = yituliou.normalize_key(w_name)
+        if key and c_name and c_slug:
+            weapon_to_char[key] = (c_name, c_slug)
+    for entry in repo.entries:
+        key = yituliou.normalize_key(entry.weapon_name)
+        if key and entry.name and entry.slug:
+            weapon_to_char[key] = (entry.name, entry.slug)
+    if not weapon_to_char:
+        return None
+
+    known_weapons = tuple(
+        dict.fromkeys(
+            [e.weapon_name for e in repo.entries if e.weapon_name]
+            + [w for w, _, _ in extra_weapon_owners if w]
+        )
+    )
+    weapon_name, _ = _parse_weapon(
+        boxes,
+        weapon_crop_boxes=weapon_crop_boxes,
+        known_weapons=known_weapons,
+    )
+    if not weapon_name:
+        return None
+    return weapon_to_char.get(yituliou.normalize_key(weapon_name))
+
+
 def _parse_rating(boxes: Sequence[OcrBox]) -> int | None:
     """提取右下角游戏内练度评级（如 131、146、149），兼容面具边缘多识一位前缀数字。"""
     for b in boxes:
@@ -929,6 +969,8 @@ def parse_panel_ocr(
     extra_characters: Sequence[tuple[str, str]] = (),
     stats_override_boxes: Sequence[OcrBox] | None = None,
     weapon_crop_boxes: Sequence[OcrBox] | None = None,
+    header_crop_boxes: Sequence[OcrBox] | None = None,
+    extra_weapon_owners: Sequence[tuple[str, str, str]] = (),
     awareness: int | None = None,
     weapon_mod: int | None = None,
 ) -> ParsedPanel | None:
@@ -938,6 +980,15 @@ def parse_panel_ocr(
         return None
 
     matched = _match_character(boxes, repo, extra_characters=extra_characters)
+    if matched is None and header_crop_boxes:
+        matched = _match_character(header_crop_boxes, repo, extra_characters=extra_characters)
+    if matched is None:
+        matched = _match_character_by_weapon(
+            boxes,
+            weapon_crop_boxes,
+            repo,
+            extra_weapon_owners=extra_weapon_owners,
+        )
     if matched is None:
         return None
     char_name, char_slug = matched
@@ -1536,6 +1587,9 @@ def analyze_panel_image(
     # 确认是 P5X 面板后，对左侧属性栏与中下武器名栏做 2× 局部精扫，并识别意识/武器改造环
     stats_crop_boxes = _run_stats_crop_ocr(image_bytes)
     weapon_crop_boxes = _run_weapon_crop_ocr(image_bytes)
+    header_crop_boxes: list[OcrBox] = []
+    if _match_character(boxes, active_repo, extra_characters=extra_characters) is None:
+        header_crop_boxes = _run_header_crop_ocr(image_bytes)
     awareness, weapon_mod = _detect_awareness_and_weapon_mod(image_bytes, boxes)
     parsed = parse_panel_ocr(
         boxes,
@@ -1543,6 +1597,7 @@ def analyze_panel_image(
         extra_characters=extra_characters,
         stats_override_boxes=stats_crop_boxes or None,
         weapon_crop_boxes=weapon_crop_boxes or None,
+        header_crop_boxes=header_crop_boxes or None,
         awareness=awareness,
         weapon_mod=weapon_mod,
     )

@@ -1,5 +1,8 @@
 # 夜幕档案
 
+v0.12.4：修复部分角色因左上角斜体艺术字 OCR 误识（如 `夏川澪 → 夏血漆`）导致整张面板静默漏识的问题：
+- 命中面板锚点但全图角色名未匹配时，自动触发左上角角色铭牌 `2×` 放大裁剪精扫，并新增「专武名反推角色」兜底（如通过清晰的 `镇炎璃叉` 反推 `夏川澪`），正常面板零额外耗时。
+
 v0.12.3：校准一图流专武名称与游戏内官方正名完全一致（对照 `zh_weapons` 五星专武库，修正 `灼闹春晖 → 灼灼春晖`、`群情的审判 → 群青的审判` 等 10 处错字并补齐 `摩尔加纳 / 宫下美波 / 西森阳菜` 3 处专武名称），避免面板识别出专武后仍被误判为“非专武”。
 
 v0.12.2：优化角色面板**武器名精扫校准**与**游戏内评级 TOP 档识别**：
@@ -87,7 +90,7 @@ v0.8.5：三套背景均使用原图比例的固定画布，黑黄为 1482×1062
 > 面向 AstrBot 的《女神异闻录：夜幕魅影》资料查询与每日运势插件。
 
 [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.16%2C%3C5-6C63FF)](https://github.com/AstrBotDevs/AstrBot)
-[![Version](https://img.shields.io/badge/version-v0.12.3-blue)](https://github.com/Yamabuki-Kirio/astrbot_plugin_phantom_archive/releases)
+[![Version](https://img.shields.io/badge/version-v0.12.4-blue)](https://github.com/Yamabuki-Kirio/astrbot_plugin_phantom_archive/releases)
 
 ### 不带 `/` 的指令（v0.8.3）
 
