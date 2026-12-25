@@ -1904,6 +1904,30 @@
         "paired_front": "lihui-guaidao-navi.png",
         "processing": "native alpha; complete alpha bounds; max edge 1800; WebP q90 alpha100"
       }
+    },
+    "elizabeth": {
+      "portrait": "characters/elizabeth/portrait.webp",
+      "portraits": [
+        {
+          "path": "characters/elizabeth/portrait.webp",
+          "source_status": "community"
+        }
+      ],
+      "background": "characters/elizabeth/portrait.webp",
+      "persona": {
+        "path": "characters/elizabeth/persona.webp",
+        "source_status": "community",
+        "source_file": "Elizabeth-Elevator.png",
+        "source_sha256": "6990e24cca3675685ddc5b2169ba78be7c13fb011126b9a1711d925c2def102d",
+        "paired_front": "Elizabeth.png",
+        "processing": "transparent RGBA; complete alpha bounds; max edge 1800; WebP q90 alpha100"
+      },
+      "source_status": "community",
+      "matched_by": "lufel-detail-portrait",
+      "form_inherited": false,
+      "source_file": "Elizabeth.png",
+      "source_sha256": "3e61b7173982a297dc21118b545cc540fbe24ef16cc03697a47f9b27db476cd1",
+      "processing": "transparent RGBA; complete alpha bounds; max edge 1800; WebP q88 alpha100; no canvas clipping"
     }
   },
   "weapons": {
@@ -2755,6 +2779,18 @@
       "source_url": "https://lufel.net/assets/img/character-weapon/%ED%9B%84%ED%83%80%EB%B0%94-5-01.png",
       "source_status": "community",
       "display_name": "HACK专业型"
+    },
+    "伊莉莎白:weapon4-1": {
+      "image": "weapons/%EC%97%98%EB%A6%AC%EC%9E%90%EB%B2%A0%EC%8A%A4/weapon4-1.webp",
+      "source_url": "https://lufel.net/assets/img/character-weapon/%EC%97%98%EB%A6%AC%EC%9E%90%EB%B2%A0%EC%8A%A4-4-01.png",
+      "source_status": "community",
+      "display_name": "动武的心得"
+    },
+    "伊莉莎白:weapon5-1": {
+      "image": "weapons/%EC%97%98%EB%A6%AC%EC%9E%90%EB%B2%A0%EC%8A%A4/weapon5-1.webp",
+      "source_url": "https://lufel.net/assets/img/character-weapon/%EC%97%98%EB%A6%AC%EC%9E%90%EB%B2%A0%EC%8A%A4-5-01.png",
+      "source_status": "community",
+      "display_name": "群青的指引"
     }
   }
 }

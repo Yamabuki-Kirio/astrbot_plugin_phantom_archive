@@ -33,7 +33,7 @@ def svc():
 
 def test_yituliou_data_counts_and_slugs(svc):
     repo = yituliou.load_repository()
-    assert len(repo.entries) == 50
+    assert len(repo.entries) == 51
     assert len(repo.tables) == 6
 
     db_slugs = {c.slug for c in svc.list_characters() if c.slug}
@@ -50,6 +50,10 @@ def test_yituliou_data_counts_and_slugs(svc):
     "query,expected_name",
     [
         ("sp平野亚兰", "平野亚兰·凛华"),
+        ("伊莉莎白", "伊莉莎白"),
+        ("伊丽莎白", "伊莉莎白"),
+        ("傻白", "伊莉莎白"),
+        ("电梯小姐", "伊莉莎白"),
         ("汐见琴音", "汐见琴音"),
         ("哈姆子", "汐见琴音"),
         ("结城理", "结城理"),
